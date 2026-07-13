@@ -1,0 +1,22 @@
+# Kiro CLI pre block. Keep at the top of this file.
+[[ -f "${HOME}/Library/Application Support/kiro-cli/shell/zprofile.pre.zsh" ]] && builtin source "${HOME}/Library/Application Support/kiro-cli/shell/zprofile.pre.zsh"
+eval "$(/opt/homebrew/bin/brew shellenv)"
+
+# mise shims on PATH for non-interactive/login contexts (IDEs, Claude Code MCP
+# servers running `npx`). Interactive activation is in ~/.zshrc. Official setup:
+# https://mise.jdx.dev/dev-tools/shims.html
+command -v mise >/dev/null && eval "$(mise activate zsh --shims)"
+
+# Added by OrbStack: command-line tools and integration
+# This won't be added again if you remove it.
+source ~/.orbstack/shell/init.zsh 2>/dev/null || :
+
+
+# Added by Toolbox App
+export PATH="$PATH:/Users/hoya/Library/Application Support/JetBrains/Toolbox/scripts"
+
+# Kiro CLI post block. Keep at the bottom of this file.
+[[ -f "${HOME}/Library/Application Support/kiro-cli/shell/zprofile.post.zsh" ]] && builtin source "${HOME}/Library/Application Support/kiro-cli/shell/zprofile.post.zsh"
+
+# Added by Obsidian
+export PATH="$PATH:/Applications/Obsidian.app/Contents/MacOS"

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Install every Homebrew package this setup depends on.
+# Re-runs whenever Brewfile changes (the hash below is part of the script body).
+# Brewfile hash: {{ include "Brewfile" | sha256sum }}
+set -e
+
+command -v brew >/dev/null || {
+  echo "Homebrew is not installed. Install it from https://brew.sh, then re-run: chezmoi apply"
+  exit 1
+}
+
+echo "Installing Homebrew packages from Brewfile..."
+brew bundle install --file="{{ .chezmoi.sourceDir }}/Brewfile"

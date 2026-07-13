@@ -1,0 +1,8 @@
+{{- $name := promptStringOnce . "name" "Git user.name" -}}
+{{- $email := promptStringOnce . "email" "Git user.email (use your work address on a work machine)" -}}
+{{- $work := promptBoolOnce . "work" "Is this a work machine" -}}
+
+[data]
+    name = {{ $name | quote }}
+    email = {{ $email | quote }}
+    work = {{ $work }}

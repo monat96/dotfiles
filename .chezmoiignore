@@ -1,0 +1,3 @@
+# Source-only files: used by scripts, never written into the home directory.
+Brewfile
+README.md

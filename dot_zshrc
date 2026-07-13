@@ -1,0 +1,265 @@
+# Interactive Zsh configuration
+
+export ZSH="$HOME/.oh-my-zsh"
+ZSH_THEME=""
+DISABLE_LS_COLORS="true"
+
+# File-type colors for ls/eza/completion. Catppuccin Mocha gives rich per-type
+# hues (the "ansi" theme leaves most extensions uncolored). This one line does
+# NOT follow the terminal — keep its flavor in sync with Ghostty's theme
+# (mocha/latte/frappe/macchiato) if you ever switch.
+if (( $+commands[vivid] )); then
+  export LS_COLORS="$(vivid generate catppuccin-mocha)"
+fi
+
+# History: Atuin owns interactive search, but the zsh histfile still backs
+# in-session recall and is what Atuin imports from. Give it sane defaults.
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=100000
+SAVEHIST=100000
+setopt EXTENDED_HISTORY       # record timestamps
+setopt SHARE_HISTORY          # share (and reload) history across sessions
+setopt HIST_IGNORE_ALL_DUPS   # drop older duplicates
+setopt HIST_IGNORE_SPACE      # skip commands starting with a space
+setopt HIST_REDUCE_BLANKS     # trim superfluous whitespace
+setopt HIST_VERIFY            # let history-expansion be edited before running
+
+# Render man pages through bat (follows the terminal's ANSI theme).
+if (( $+commands[bat] )); then
+  export MANPAGER="sh -c 'col -bx | bat --language=man --style=plain'"
+  export MANROFFOPT="-c"
+fi
+
+# fzf owns file and directory selection. Atuin owns history search.
+# --color=16 keeps fzf on the 16 ANSI slots so it follows the terminal theme.
+export FZF_DEFAULT_OPTS="--height=40% --min-height=20+ --layout=reverse --border=rounded --info=inline --style=full --color=16 --prompt='Search> ' --bind='ctrl-d:preview-page-down,ctrl-u:preview-page-up,ctrl-/:toggle-preview'"
+export FZF_DEFAULT_COMMAND="fd --hidden --follow --exclude=.git --exclude=node_modules --exclude=.turbo --exclude=.next --exclude=.idea --exclude=.vscode --type=f --type=d"
+export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+export FZF_ALT_C_COMMAND="fd --hidden --follow --exclude=.git --exclude=node_modules --exclude=.turbo --exclude=.next --exclude=.idea --exclude=.vscode --type=d"
+export FZF_CTRL_T_OPTS="--preview='if [[ -d {} ]]; then eza --tree --level=2 --color=always {}; else bat --style=numbers --color=always --line-range=:500 {}; fi' --preview-window=right:50%:wrap"
+export FZF_ALT_C_OPTS="--preview='eza --tree --level=2 --color=always {}' --preview-window=right:50%:wrap"
+# Inside tmux, show Ctrl-T / Alt-C / completion pickers as a centered popup.
+export FZF_TMUX_OPTS='-p90%,70%'
+
+_fzf_compgen_path() {
+  fd --hidden --follow --exclude=.git . "$1"
+}
+
+_fzf_compgen_dir() {
+  fd --hidden --follow --exclude=.git --type=d . "$1"
+}
+
+# Load fzf before fzf-tab so fzf-tab remains the final Tab widget wrapper.
+source <(fzf --zsh)
+
+plugins=(
+  git
+  alias-tips
+  docker
+  docker-compose
+  eza
+  gh
+  brew
+  fzf-tab
+)
+
+# eza defaults
+zstyle ':omz:plugins:eza' 'dirs-first' yes
+zstyle ':omz:plugins:eza' 'git-status' yes
+zstyle ':omz:plugins:eza' 'show-group' yes
+zstyle ':omz:plugins:eza' 'header' no
+zstyle ':omz:plugins:eza' 'time-style' 'long-iso'
+if [[ -z "$SSH_CONNECTION" ]]; then
+  zstyle ':omz:plugins:eza' 'icons' yes
+else
+  zstyle ':omz:plugins:eza' 'icons' no
+fi
+
+# Completion and fzf-tab
+zstyle ':completion:*' menu no
+zstyle ':completion:*:descriptions' format '[%d]'
+zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
+zstyle ':completion:*:git-checkout:*' sort false
+# Case-insensitive, then partial-word, then substring matching.
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|=*' 'l:|=* r:|=*'
+zstyle ':completion:*' group-name ''
+
+# fzf-tab shares the same ANSI palette and preview keybindings as fzf itself.
+zstyle ':fzf-tab:*' fzf-flags --height=50% --layout=reverse --border=rounded --info=inline --color=16 --bind='ctrl-/:toggle-preview,ctrl-d:preview-page-down,ctrl-u:preview-page-up'
+zstyle ':fzf-tab:*' switch-group '<' '>'
+zstyle ':fzf-tab:*' popup-min-size 60 12
+# Directory previews (cd / zoxide).
+zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza --tree --level=2 --color=always $realpath'
+zstyle ':fzf-tab:complete:__zoxide_z:*' fzf-preview 'eza --tree --level=2 --color=always $realpath'
+# Generic argument previews: dir -> eza tree, file -> bat, else the raw value.
+zstyle ':fzf-tab:complete:*:*' fzf-preview \
+  '[[ -d $realpath ]] && eza --tree --level=2 --color=always $realpath 2>/dev/null || { [[ -f $realpath ]] && bat --style=numbers --color=always --line-range=:300 $realpath 2>/dev/null; } || echo ${(P)word} 2>/dev/null || echo $word'
+# Process previews for kill / ps (macOS ps syntax).
+zstyle ':fzf-tab:complete:(kill|ps):argument-rest' fzf-preview 'ps -p $word -o pid=,ppid=,%cpu=,%mem=,command= 2>/dev/null'
+zstyle ':fzf-tab:complete:(kill|ps):argument-rest' fzf-flags --preview-window=down:4:wrap
+# Environment variable value previews.
+zstyle ':fzf-tab:complete:(export|unset|printenv):*' fzf-preview 'echo ${(P)word}'
+
+source "$ZSH/oh-my-zsh.sh"
+
+# Navigation, prompt, and history
+eval "$(zoxide init zsh)"
+eval "$(starship init zsh)"
+eval "$(atuin init zsh --disable-ai)"
+
+# ─── mise (runtime version manager: node LTS, etc.) ──────────────────────────
+# Interactive PATH activation (mise's recommended mode). Shims for non-interactive
+# spawns (IDEs, Claude Code MCP servers running `npx`) live in ~/.zprofile, per
+# official guidance: https://mise.jdx.dev/dev-tools/shims.html
+if (( $+commands[mise] )); then
+  eval "$(mise activate zsh)"
+fi
+
+# ─── fzf-git.sh ──────────────────────────────────────────────────────────────
+# junegunn's git-object picker under the CTRL-G prefix (CTRL-G CTRL-B branches,
+# CTRL-G CTRL-H hashes, CTRL-G CTRL-T tags, ... — press CTRL-G ? for the list).
+# Disable flow control so CTRL-G CTRL-S (stashes) doesn't freeze the terminal.
+stty -ixon 2>/dev/null
+[[ -f "$HOME/.config/fzf-git.sh" ]] && source "$HOME/.config/fzf-git.sh"
+
+# ─── navi (fzf cheatsheets) ──────────────────────────────────────────────────
+# navi binds Ctrl-G by default, which collides with fzf-git. Move it to Ctrl-O.
+if (( $+commands[navi] )); then
+  source <(navi widget zsh)
+  bindkey -r '^G'              # release Ctrl-G back to fzf-git's prefix
+  bindkey '^O' _navi_widget    # navi cheatsheets on Ctrl-O
+fi
+
+# ─── Editor ──────────────────────────────────────────────────────────────────
+# Helix is the daily editor (used most in history). Set it for git, fzf, etc.
+if (( $+commands[hx] )); then
+  export EDITOR='hx'
+  export VISUAL='hx'
+  alias e='hx'
+fi
+
+# ─── Aliases (defined after Oh My Zsh so they win over plugin aliases) ────────
+# Gradle — ./gradlew is the single most-typed command here.
+alias gw='./gradlew'
+alias gwb='./gradlew build'
+alias gwcb='./gradlew clean build'
+alias gwbr='./gradlew bootRun'
+alias gwtest='./gradlew test'          # gwt is taken by git-worktree
+alias gwx='./gradlew --stop'           # kill gradle daemons
+
+# Git TUI (lazygit is installed but had no alias).
+alias lg='lazygit'
+
+# Modern replacements for classics.
+alias tree='eza --tree --level=2 --icons=auto --group-directories-first'
+alias cat='bat -pp'                    # syntax-highlighted cat (plain, no pager)
+                                       #   real cat for redirects: \cat or `command cat`
+alias grep='grep --color=auto'
+
+# Quick directory hops.
+alias ..='cd ..'
+alias ...='cd ../..'
+alias ....='cd ../../..'
+
+# Shell/config quality of life.
+alias reload='exec zsh'                # reload the shell after editing configs
+alias zshrc='${EDITOR:-hx} ~/.zshrc'
+alias path='echo -e ${PATH//:/\\n}'    # print PATH one entry per line
+alias ports='lsof -i -P -n | grep LISTEN'
+alias myip='curl -s https://ifconfig.me; echo'
+
+# ─── fzf helper functions (Ctrl-T=files, Alt-C=cd dir, Ctrl-R=atuin) ─────────
+# fkill — pick process(es) with fzf and kill them (default SIGTERM; pass -9 etc).
+fkill() {
+  local pids
+  pids=$(ps -eo pid,ppid,%cpu,%mem,comm,args | sed 1d |
+    fzf --multi --height=60% --reverse --header='[fkill] TAB to multi-select' |
+    awk '{print $1}')
+  [[ -n "$pids" ]] && echo "$pids" | xargs kill "-${1:-TERM}" && echo "killed: $pids"
+}
+
+# fsw — fuzzy git branch switch, most-recent first, with commit-log preview.
+fsw() {
+  local branch
+  branch=$(git branch --sort=-committerdate --format='%(refname:short)' 2>/dev/null |
+    fzf --height=50% --reverse --header='[fsw] switch branch' \
+        --preview 'git log --oneline --color=always -30 {}') || return
+  [[ -n "$branch" ]] && git switch "$branch"
+}
+
+# fshow — browse git log; Enter shows the full diff through delta.
+fshow() {
+  git log --color=always --format='%C(auto)%h %s %C(black)%C(bold)%cr %C(blue)%an' "$@" |
+    fzf --ansi --no-sort --reverse --height=90% --header='[fshow] enter=diff' \
+        --preview 'git show --color=always --stat {1}' \
+        --bind 'enter:execute(git show --color=always {1} | delta --paging=always)'
+}
+
+# fcd — jump into any subdirectory (like Alt-C, but callable/pipeable).
+fcd() {
+  local dir
+  dir=$(fd --hidden --follow --exclude=.git --type=d . "${1:-.}" 2>/dev/null |
+    fzf --height=50% --reverse --preview 'eza --tree --level=2 --color=always {}') &&
+    cd "$dir"
+}
+
+# fif — live ripgrep: type to search, bat preview, Enter opens match in $EDITOR.
+fif() {
+  local rg='rg --column --line-number --no-heading --color=always --smart-case'
+  local out
+  out=$(FZF_DEFAULT_COMMAND="$rg -- ${*:-\"\"}" \
+    fzf --ansi --disabled --query "${*:-}" \
+        --bind "change:reload:sleep 0.05; $rg -- {q} || true" \
+        --delimiter : \
+        --preview 'bat --style=numbers --color=always --highlight-line {2} {1}' \
+        --preview-window 'right,55%,+{2}+3/3,~3' \
+        --header='[fif] live grep -> edit') || return
+  [[ -n "$out" ]] && ${EDITOR:-hx} "${out%%:*}:$(cut -d: -f2 <<< "$out")"
+}
+
+# tsw — tmux sessionizer: fzf-pick a project dir, attach/create its session.
+tsw() {
+  local dir name
+  dir=$(fd --type=d --max-depth=2 --hidden --exclude=.git . "$HOME/Desktop/workspace" 2>/dev/null |
+    fzf --height=50% --reverse --header='[tmux sessionizer]' \
+        --preview 'eza --tree --level=1 --color=always {}') || return
+  [[ -z "$dir" ]] && return
+  name=${${dir:t}//[.:]/_}
+  if [[ -z "$TMUX" ]]; then
+    tmux new-session -As "$name" -c "$dir"
+  else
+    tmux has-session -t="$name" 2>/dev/null || tmux new-session -ds "$name" -c "$dir"
+    tmux switch-client -t "$name"
+  fi
+}
+bindkey -s '^F' 'tsw\n'   # Ctrl-F -> sessionizer (overrides forward-char)
+
+# y — yazi wrapper: cd into whatever directory you quit the file manager in.
+y() {
+  local tmp cwd
+  tmp="$(mktemp -t yazi-cwd.XXXXXX)"
+  yazi "$@" --cwd-file="$tmp"
+  if cwd="$(command cat -- "$tmp")" && [[ -n "$cwd" && "$cwd" != "$PWD" ]]; then
+    builtin cd -- "$cwd"
+  fi
+  rm -f -- "$tmp"
+}
+
+# SDKMAN (official install at ~/.sdkman)
+export SDKMAN_DIR="$HOME/.sdkman"
+[[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]] && source "$SDKMAN_DIR/bin/sdkman-init.sh"
+
+# User executables and Bun
+export PATH="$HOME/.local/bin:$PATH"
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+[[ -s "$BUN_INSTALL/_bun" ]] && source "$BUN_INSTALL/_bun"
+
+# Keep the first occurrence of each PATH entry after all integrations load.
+typeset -U path PATH
+
+# Widget-wrapping plugins must be loaded last (autosuggestions before highlighting).
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'   # ANSI bright-black -> follows terminal theme
+source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh

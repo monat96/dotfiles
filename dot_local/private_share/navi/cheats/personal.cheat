@@ -1,0 +1,49 @@
+% gradle, java
+# 빌드
+./gradlew build
+# 테스트 전체
+./gradlew test
+# 특정 테스트 클래스만
+./gradlew test --tests <test_class>
+# 클린 빌드
+./gradlew clean build
+# 스프링부트 실행
+./gradlew bootRun
+# 의존성 트리 보기
+./gradlew <module>:dependencies
+# 데몬 종료
+./gradlew --stop
+
+% curl, api
+# GET 후 jq로 파싱
+curl -s <url> | jq
+# POST JSON 요청
+curl -s -X POST <url> -H 'Content-Type: application/json' -d '<json_body>' | jq
+# 응답 헤더만 보기
+curl -sD - -o /dev/null <url>
+# 토큰 헤더 포함 GET
+curl -s <url> -H 'Authorization: Bearer <token>' | jq
+# 상태코드와 응답시간 측정
+curl -s -o /dev/null -w 'code=%{http_code} time=%{time_total}s\n' <url>
+
+% git, extra
+# 마지막 커밋 메시지 수정
+git commit --amend --no-edit
+# 특정 파일의 변경 히스토리
+git log --oneline -- <file>
+# 로컬 브랜치 삭제
+git branch -d <branch>
+# 원격에 없는 로컬 브랜치 정리
+git fetch --prune
+# 특정 커밋만 되돌리기(새 커밋 생성)
+git revert <commit>
+
+% docker
+# 실행 중인 컨테이너
+docker ps
+# 컨테이너 로그 따라가기
+docker logs -f <container>
+# 컨테이너 안으로 접속
+docker exec -it <container> /bin/sh
+# 중지된 컨테이너/이미지 정리
+docker system prune -f

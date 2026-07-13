@@ -1,0 +1,32 @@
+# Font
+font-family = "JetBrainsMono Nerd Font"
+font-family = "D2CodingLigature Nerd Font"
+font-size = "14"
+
+font-feature = "-calt"
+font-feature = "-liga"
+font-feature = "-dlig"
+
+# Terminal settings
+term = "xterm-256color"
+
+# Make the Option key send Alt/Meta so Alt-based keybindings work
+# (fzf-git's alt-a/e/f/r, Alt-C directory jump, etc.).
+# Use "left" instead if you want the right Option key free for special characters.
+macos-option-as-alt = true
+
+# Visuals
+theme = "Catppuccin Mocha"
+background-opacity = 0.9
+background-blur-radius = 20
+selection-invert-fg-bg = true
+bold-is-bright = true
+
+# Cursor
+cursor-style = block
+cursor-style-blink = true
+cursor-invert-fg-bg = true
+cursor-opacity = .8
+shell-integration-features = no-cursor
+keybind = shift+enter=text:\n
+keybind = global:cmd+grave_accent=toggle_quick_terminal

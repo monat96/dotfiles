@@ -1,0 +1,24 @@
+# Local-first history search. Enable auto_sync after `atuin login` if desired.
+auto_sync = false
+update_check = false
+
+search_mode = "fuzzy"
+filter_mode = "global"                        # Ctrl-R: search all history
+filter_mode_shell_up_key_binding = "session"  # Up arrow: only this shell session
+workspaces = true
+
+style = "compact"
+inline_height = 40
+show_preview = true
+max_preview_height = 4
+show_help = true
+show_tabs = true
+exit_mode = "return-query"
+
+store_failed = true
+secrets_filter = true
+enter_accept = true
+keymap_mode = "auto"
+
+[search]
+filters = ["global", "workspace", "directory", "session", "host"]
