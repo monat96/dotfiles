@@ -1,6 +1,9 @@
 {{- $work := promptBoolOnce . "work" "Is this a work machine" -}}
-{{- $name := promptStringOnce . "name" "Git user.name (personal)" -}}
-{{- $email := promptStringOnce . "email" "Git user.email (personal)" -}}
+{{- $name := promptStringOnce . "name" "Git user.name (personal)" "monat96" -}}
+{{/* GitHub's noreply address: commits still attribute to the account and count
+     toward the contribution graph, but the real address never lands in a public
+     commit. Work repos override this with a real address via includeIf. */}}
+{{- $email := promptStringOnce . "email" "Git user.email (personal)" "42468323+monat96@users.noreply.github.com" -}}
 {{- $workName := "" -}}
 {{- $workEmail := "" -}}
 {{- $workHost := "" -}}
