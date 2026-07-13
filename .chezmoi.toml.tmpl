@@ -1,8 +1,19 @@
-{{- $name := promptStringOnce . "name" "Git user.name" -}}
-{{- $email := promptStringOnce . "email" "Git user.email (use your work address on a work machine)" -}}
 {{- $work := promptBoolOnce . "work" "Is this a work machine" -}}
+{{- $name := promptStringOnce . "name" "Git user.name (personal)" -}}
+{{- $email := promptStringOnce . "email" "Git user.email (personal)" -}}
+{{- $workName := "" -}}
+{{- $workEmail := "" -}}
+{{- $workHost := "" -}}
+{{- if $work -}}
+{{-   $workName = promptStringOnce . "workName" "Git user.name (work)" -}}
+{{-   $workEmail = promptStringOnce . "workEmail" "Git user.email (work)" -}}
+{{-   $workHost = promptStringOnce . "workHost" "Work GitHub Enterprise host (e.g. github.acme.com)" -}}
+{{- end -}}
 
 [data]
     name = {{ $name | quote }}
     email = {{ $email | quote }}
     work = {{ $work }}
+    workName = {{ $workName | quote }}
+    workEmail = {{ $workEmail | quote }}
+    workHost = {{ $workHost | quote }}

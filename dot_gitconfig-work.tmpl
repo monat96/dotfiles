@@ -1,0 +1,7 @@
+# Work identity. Pulled in by ~/.gitconfig's includeIf when a repo's remote points
+# at the company GitHub Enterprise host. Only created on work machines.
+# Note: git forbids remote URLs inside a hasconfig-included file, so keep this to
+# identity settings only.
+[user]
+	name = {{ .workName }}
+	email = {{ .workEmail }}

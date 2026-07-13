@@ -1,3 +1,8 @@
 # Source-only files: used by scripts, never written into the home directory.
 Brewfile
 README.md
+
+{{- if not .work }}
+# Personal machine: no work git identity file.
+.gitconfig-work
+{{- end }}

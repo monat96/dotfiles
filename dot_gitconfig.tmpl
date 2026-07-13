@@ -58,3 +58,13 @@
 	updateRefs = true
 [pull]
 	rebase = true
+{{- if .work }}
+
+# Any repo whose remote points at the company GitHub Enterprise host commits with
+# the work identity; everything else keeps the personal one above. Keyed off the
+# remote URL rather than a directory, so it holds no matter where the repo lives.
+[includeIf "hasconfig:remote.*.url:https://{{ .workHost }}/**"]
+	path = ~/.gitconfig-work
+[includeIf "hasconfig:remote.*.url:git@{{ .workHost }}:**"]
+	path = ~/.gitconfig-work
+{{- end }}

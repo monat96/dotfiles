@@ -14,8 +14,31 @@ brew install chezmoi
 chezmoi init --apply monat96
 ```
 
-`chezmoi init` prompts for `name`, `email`, and whether this is a work machine —
-answer with your **work** address on a work machine and it lands in `~/.gitconfig`.
+`chezmoi init` prompts for the personal git identity and whether this is a work
+machine. Answer yes on a work machine and it additionally asks for the work name,
+work email, and the company GitHub Enterprise host.
+
+### On a work machine
+
+This repo is private and lives on **github.com** under the personal account, while
+company code lives on a separate **GitHub Enterprise** host. They are different
+hosts, so their credentials coexist — but git must be able to authenticate to
+github.com as `monat96` for the clone above to work:
+
+```sh
+gh auth login --hostname github.com     # personal, for this repo
+gh auth login --hostname github.acme.com  # company GHE, if not already set up
+```
+
+(`gh auth switch` moves between them; SSH keys work equally well.)
+
+### Git identity
+
+`~/.gitconfig` carries the **personal** identity. On a work machine it also gains an
+`includeIf` that pulls in `~/.gitconfig-work` for any repo whose remote points at the
+company GHE host — so company repos commit with the work address and everything else
+stays personal, wherever the repo happens to live on disk. Nothing to remember, and
+no way to leak the wrong address into a company commit.
 
 `chezmoi apply` then does the rest: installs everything in `Brewfile`, clones Oh My
 Zsh and its plugins, fetches `fzf-git.sh` and the navi cheatsheets, installs node
