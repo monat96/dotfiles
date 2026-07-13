@@ -7,24 +7,19 @@ node and SDKMAN for the JVM toolchain.
 
 ## Set up a new machine
 
-This repo is **private**, so git has to be able to authenticate to github.com
-*before* chezmoi can clone it. `gh` is in the `Brewfile`, but the Brewfile is only
-installed *during* `chezmoi apply` — so install `gh` up front, by hand:
+Install [Homebrew](https://brew.sh) first, then:
 
 ```sh
-# 1. Homebrew (https://brew.sh), then the two tools needed to bootstrap:
-brew install chezmoi gh
-
-# 2. Authenticate to github.com as monat96 — required to clone this repo.
-gh auth login --hostname github.com
-
-# 3. Clone and apply.
+brew install chezmoi
 chezmoi init --apply monat96
 ```
 
-Step 3 prompts for the personal git identity and whether this is a work machine.
-Answer yes on a work machine and it also asks for the work name, work email, and the
-company GitHub Enterprise host.
+This repo is public, so the clone needs no authentication at all — which is what
+makes it work on a locked-down work machine (see below).
+
+`chezmoi init` prompts for the personal git identity and whether this is a work
+machine. Answer yes on a work machine and it also asks for the work name, work email,
+work git host, and work org.
 
 `chezmoi apply` then does the rest: installs everything in `Brewfile`, clones Oh My
 Zsh and its plugins, fetches `fzf-git.sh` and the navi cheatsheets, installs node
@@ -37,27 +32,53 @@ sdk install java 21.0.9-librca
 sdk install gradle
 ```
 
-### On a work machine
+## On a work machine
 
-Company code lives on a **GitHub Enterprise** host, which is a different host from
-github.com, so the two sets of credentials coexist — `gh` holds one token per host.
-Log in to the company host as well:
+Company code lives on **GitHub Enterprise Managed Users (EMU)**. Two things about EMU
+shape this setup:
 
-```sh
-gh auth login --hostname github.acme.com
-```
+- A managed account **cannot reach anything outside the enterprise**, so it can never
+  clone a personal repo. Keeping this repo **public** sidesteps that entirely: the
+  clone is anonymous and no personal GitHub login is needed on the work machine.
+- With EMU the work host is usually **github.com itself** — the same host as personal
+  repos. So the work git identity is matched on the **org path**, not the hostname.
 
-Order does not matter here: `gh` stores the token in its own config (which chezmoi
-does not manage), and the matching `credential.helper` line for the GHE host is part
-of the `~/.gitconfig` template, so it survives every `chezmoi apply`.
+Answer the `chezmoi init` prompts with the values from an actual company repo's
+remote URL:
+
+| prompt | EMU on github.com | EMU on a dedicated host |
+| --- | --- | --- |
+| work git host | `github.com` | `acme.ghe.com` |
+| work org | `acme-corp` (**required**) | leave blank |
 
 ### Git identity
 
 `~/.gitconfig` carries the **personal** identity. On a work machine it also gains an
-`includeIf` that pulls in `~/.gitconfig-work` for any repo whose remote points at the
-company GHE host — so company repos commit with the work address and everything else
-stays personal, wherever the repo happens to live on disk. Nothing to remember, and
-no way to leak the wrong address into a company commit.
+`includeIf` that pulls in `~/.gitconfig-work` for any repo whose remote matches the
+company — `https://github.com/acme-corp/**` for EMU-on-github.com, or the whole host
+on a dedicated one. Company repos therefore commit with the work address and
+everything else stays personal, wherever the repo lives on disk. Nothing to remember,
+and no way to leak the wrong address into a company commit.
+
+### Pushing changes from a work machine
+
+`chezmoi update` (pull + apply) works anonymously. **Pushing** back to this repo does
+need the personal account, which an EMU-authenticated machine cannot provide — so
+make config changes on the personal machine and `chezmoi update` at work. If you do
+need to push from work, give the personal account its own SSH alias:
+
+```sshconfig
+# ~/.ssh/config
+Host github.com-personal
+    HostName github.com
+    IdentityFile ~/.ssh/id_ed25519_personal
+    IdentitiesOnly yes
+```
+
+```sh
+chezmoi cd
+git remote set-url origin git@github.com-personal:monat96/dotfiles.git
+```
 
 ## Day-to-day
 

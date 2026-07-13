@@ -4,10 +4,16 @@
 {{- $workName := "" -}}
 {{- $workEmail := "" -}}
 {{- $workHost := "" -}}
+{{- $workOrg := "" -}}
 {{- if $work -}}
 {{-   $workName = promptStringOnce . "workName" "Git user.name (work)" -}}
 {{-   $workEmail = promptStringOnce . "workEmail" "Git user.email (work)" -}}
-{{-   $workHost = promptStringOnce . "workHost" "Work GitHub Enterprise host (e.g. github.acme.com)" -}}
+{{/* EMU lives on github.com itself; GHE.com / GHE Server get their own host.
+     Copy the host straight out of a company repo's remote URL. */}}
+{{-   $workHost = promptStringOnce . "workHost" "Work git host (github.com for EMU, or e.g. acme.ghe.com)" -}}
+{{/* Only needed when the work host is github.com, where company repos sit next to
+     personal ones and the org is the only thing telling them apart. */}}
+{{-   $workOrg = promptStringOnce . "workOrg" "Work GitHub org (required if host is github.com, else blank)" -}}
 {{- end -}}
 
 [data]
@@ -17,3 +23,4 @@
     workName = {{ $workName | quote }}
     workEmail = {{ $workEmail | quote }}
     workHost = {{ $workHost | quote }}
+    workOrg = {{ $workOrg | quote }}

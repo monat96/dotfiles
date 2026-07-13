@@ -4,10 +4,12 @@
 [credential "https://gist.github.com"]
 	helper =
 	helper = !/opt/homebrew/bin/gh auth git-credential
-{{- if .work }}
-# `gh auth login --hostname {{ .workHost }}` writes this block itself, but chezmoi
-# owns ~/.gitconfig and would overwrite it on the next apply — so it lives here.
-# The token stays in gh's own config, which chezmoi does not manage.
+{{- if and .work (ne .workHost "github.com") }}
+# A work host of its own (GHE.com / GHE Server). `gh auth login --hostname
+# {{ .workHost }}` writes this block itself, but chezmoi owns ~/.gitconfig and would
+# overwrite it on the next apply — so it lives here. The token stays in gh's own
+# config, which chezmoi does not manage.
+# (Nothing to add when the work host IS github.com — EMU shares the host above.)
 [credential "https://{{ .workHost }}"]
 	helper =
 	helper = !/opt/homebrew/bin/gh auth git-credential
@@ -67,12 +69,17 @@
 [pull]
 	rebase = true
 {{- if .work }}
+{{- /* With EMU the work host IS github.com, so the org path is the only thing that
+       separates company repos from personal ones. On a dedicated host (GHE.com /
+       GHE Server) the host alone is enough and the org may be left blank. */}}
+{{- $scope := .workHost }}
+{{- if .workOrg }}{{ $scope = printf "%s/%s" .workHost .workOrg }}{{ end }}
 
-# Any repo whose remote points at the company GitHub Enterprise host commits with
-# the work identity; everything else keeps the personal one above. Keyed off the
-# remote URL rather than a directory, so it holds no matter where the repo lives.
-[includeIf "hasconfig:remote.*.url:https://{{ .workHost }}/**"]
+# Any repo whose remote points at the company commits with the work identity;
+# everything else keeps the personal one above. Keyed off the remote URL rather than
+# a directory, so it holds no matter where the repo lives on disk.
+[includeIf "hasconfig:remote.*.url:https://{{ $scope }}/**"]
 	path = ~/.gitconfig-work
-[includeIf "hasconfig:remote.*.url:git@{{ .workHost }}:**"]
+[includeIf "hasconfig:remote.*.url:git@{{ .workHost }}:{{ with .workOrg }}{{ . }}/{{ end }}**"]
 	path = ~/.gitconfig-work
 {{- end }}
