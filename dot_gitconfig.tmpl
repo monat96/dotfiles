@@ -2,8 +2,16 @@
 	helper = 
 	helper = !/opt/homebrew/bin/gh auth git-credential
 [credential "https://gist.github.com"]
-	helper = 
+	helper =
 	helper = !/opt/homebrew/bin/gh auth git-credential
+{{- if .work }}
+# `gh auth login --hostname {{ .workHost }}` writes this block itself, but chezmoi
+# owns ~/.gitconfig and would overwrite it on the next apply — so it lives here.
+# The token stays in gh's own config, which chezmoi does not manage.
+[credential "https://{{ .workHost }}"]
+	helper =
+	helper = !/opt/homebrew/bin/gh auth git-credential
+{{- end }}
 [user]
 	name = {{ .name }}
 	email = {{ .email }}

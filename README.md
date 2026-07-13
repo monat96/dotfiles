@@ -7,38 +7,24 @@ node and SDKMAN for the JVM toolchain.
 
 ## Set up a new machine
 
-Install [Homebrew](https://brew.sh) first, then:
+This repo is **private**, so git has to be able to authenticate to github.com
+*before* chezmoi can clone it. `gh` is in the `Brewfile`, but the Brewfile is only
+installed *during* `chezmoi apply` — so install `gh` up front, by hand:
 
 ```sh
-brew install chezmoi
+# 1. Homebrew (https://brew.sh), then the two tools needed to bootstrap:
+brew install chezmoi gh
+
+# 2. Authenticate to github.com as monat96 — required to clone this repo.
+gh auth login --hostname github.com
+
+# 3. Clone and apply.
 chezmoi init --apply monat96
 ```
 
-`chezmoi init` prompts for the personal git identity and whether this is a work
-machine. Answer yes on a work machine and it additionally asks for the work name,
-work email, and the company GitHub Enterprise host.
-
-### On a work machine
-
-This repo is private and lives on **github.com** under the personal account, while
-company code lives on a separate **GitHub Enterprise** host. They are different
-hosts, so their credentials coexist — but git must be able to authenticate to
-github.com as `monat96` for the clone above to work:
-
-```sh
-gh auth login --hostname github.com     # personal, for this repo
-gh auth login --hostname github.acme.com  # company GHE, if not already set up
-```
-
-(`gh auth switch` moves between them; SSH keys work equally well.)
-
-### Git identity
-
-`~/.gitconfig` carries the **personal** identity. On a work machine it also gains an
-`includeIf` that pulls in `~/.gitconfig-work` for any repo whose remote points at the
-company GHE host — so company repos commit with the work address and everything else
-stays personal, wherever the repo happens to live on disk. Nothing to remember, and
-no way to leak the wrong address into a company commit.
+Step 3 prompts for the personal git identity and whether this is a work machine.
+Answer yes on a work machine and it also asks for the work name, work email, and the
+company GitHub Enterprise host.
 
 `chezmoi apply` then does the rest: installs everything in `Brewfile`, clones Oh My
 Zsh and its plugins, fetches `fzf-git.sh` and the navi cheatsheets, installs node
@@ -50,6 +36,28 @@ JDKs are not installed automatically — pick them per machine:
 sdk install java 21.0.9-librca
 sdk install gradle
 ```
+
+### On a work machine
+
+Company code lives on a **GitHub Enterprise** host, which is a different host from
+github.com, so the two sets of credentials coexist — `gh` holds one token per host.
+Log in to the company host as well:
+
+```sh
+gh auth login --hostname github.acme.com
+```
+
+Order does not matter here: `gh` stores the token in its own config (which chezmoi
+does not manage), and the matching `credential.helper` line for the GHE host is part
+of the `~/.gitconfig` template, so it survives every `chezmoi apply`.
+
+### Git identity
+
+`~/.gitconfig` carries the **personal** identity. On a work machine it also gains an
+`includeIf` that pulls in `~/.gitconfig-work` for any repo whose remote points at the
+company GHE host — so company repos commit with the work address and everything else
+stays personal, wherever the repo happens to live on disk. Nothing to remember, and
+no way to leak the wrong address into a company commit.
 
 ## Day-to-day
 
