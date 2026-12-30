@@ -1,7 +1,6 @@
 tap "microsoft/inshellisense", "https://github.com/microsoft/inshellisense", trusted: true
 tap "oven-sh/bun"
 tap "sdkman/tap"
-tap "stablyai/orca"
 # Password hashing library and CLI utility
 brew "argon2"
 # Code searching, linting, rewriting
@@ -10,8 +9,6 @@ brew "ast-grep"
 brew "atuin"
 # Official Amazon AWS command-line interface
 brew "awscli"
-# Microsoft Azure CLI 2.0
-brew "azure-cli"
 # Bourne-Again SHell, a UNIX command interpreter
 brew "bash"
 # Clone of cat(1) with syntax highlighting and Git integration
@@ -94,19 +91,26 @@ brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
 # Password manager that keeps all passwords secure behind one password
 cask "1password"
+cask "1password-cli"
+cask "airbuddy"
+cask "azure-cli"
 # Web browser focusing on privacy
 cask "brave-browser"
+cask "bruno"
 # Anthropic's official Claude AI desktop app
 cask "claude"
-# Ghostty-based terminal with vertical tabs and notifications for AI coding agents
-cask "cmux"
+cask "codexbar"
 # All-in-one toolbox for developers
 cask "devutils"
+cask "discord"
+cask "docker-desktop", args: { binaries: false }
 # Web browser
 cask "firefox"
-cask "font-d2coding-nerd-font"
+cask "font-codicon"
 cask "font-hack-nerd-font"
 cask "font-jetbrains-mono-nerd-font"
+cask "font-pretendard"
+cask "freelens"
 # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"
 # Web browser
@@ -115,46 +119,31 @@ cask "google-chrome"
 cask "iina"
 # Java IDE by JetBrains
 cask "intellij-idea"
-# System monitoring app
-cask "istat-menus@6"
 # JetBrains tools manager
 cask "jetbrains-toolbox"
-# Application for generating k6 test scripts
-cask "k6-studio"
 # File archiver
 cask "keka"
 # App to manage software development and track bugs
 cask "linear"
 # Clipboard manager
 cask "maccy"
-# App to write, plan, collaborate, and get organised
-cask "notion"
-# Open-source software for live streaming and screen recording
-cask "obs"
 # Knowledge base that works on top of a local folder of plain text Markdown files
 cask "obsidian"
-# Replacement for Docker Desktop
-cask "orbstack"
-# IDE for orchestrating AI coding agents across terminals and worktrees
-cask "stablyai/orca/orca", trusted: true
-# Utility to uninstall apps and remove leftover files from old/uninstalled apps
-cask "pearcleaner"
 # Control your tools with a few keystrokes
 cask "raycast"
-# Move and resize windows using keyboard shortcuts or snap areas
-cask "rectangle"
 # GUI for streamlined Redis application development
 cask "redis-insight"
 # Screenshot measurement and annotation tool
 cask "shottr"
 # Team communication and collaboration software
 cask "slack"
+cask "t3-code"
 # Messaging app with a focus on speed and security
 cask "telegram"
+cask "thaw"
 # Open-source code editor
 cask "visual-studio-code"
-# Rust-based terminal
-cask "warp"
+cask "vorssaint"
 # Crema Ebook reader for Yes24
 cask "yes24-ebook"
 # Multiplayer code editor

@@ -4,9 +4,7 @@
 
 # Specify desired highlighting theme (e.g. "TwoDark"). Run `bat --list-themes`
 # for a list of all available themes
-# Follow the terminal's ANSI palette (Ghostty = Catppuccin Mocha).
-# Switch the whole shell's colors by changing Ghostty's theme, not this file.
---theme="ansi"
+--theme="Catppuccin Mocha"
 
 # Enable this to use italic text on the terminal. This is not supported on all
 # terminal emulators (like tmux, by default):

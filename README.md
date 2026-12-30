@@ -80,6 +80,17 @@ chezmoi cd
 git remote set-url origin git@github.com-personal:monat96/dotfiles.git
 ```
 
+## Use an existing checkout
+
+Check the active repository with `chezmoi source-path`. Save any local edits there
+before switching. To use a workspace checkout, set `sourceDir` at the top of
+`~/.config/chezmoi/chezmoi.toml`, before `[data]`. Use the absolute path printed
+by `pwd -P` in the checkout. Confirm the path with `chezmoi source-path` and
+review `chezmoi diff` before you apply changes.
+
+The first apply clones Oh My Zsh if it is missing. Use `omz update` to update
+the framework. Chezmoi manages the plugins under `~/.oh-my-zsh/custom/plugins`.
+
 ## Day-to-day
 
 ```sh
@@ -94,11 +105,10 @@ To start managing a new file: `chezmoi add ~/.config/foo/bar`.
 
 ## Colour scheme
 
-Every tool follows the terminal's 16-colour ANSI palette, so **the Ghostty theme is
-the single source of truth** — change `theme` in the Ghostty config and bat, fzf,
-delta and git diff all follow. The one exception is `LS_COLORS` (file-type colours),
-which uses vivid's full-truecolor `catppuccin-mocha`; keep its flavour in sync with
-Ghostty's theme if you ever switch.
+Ghostty uses Catppuccin Mocha. The fzf picker uses the terminal palette.
+Bat selects Catppuccin Mocha in `~/.config/bat/config`. Zsh uses vivid for
+completion colours and clears `LS_COLORS` when it runs eza so that eza reads
+`~/.config/eza/theme.yml`.
 
 ## Keymap
 
@@ -106,5 +116,5 @@ Ghostty's theme if you ever switch.
 Ctrl-R   atuin history search (global)     Up       atuin history (this session)
 Ctrl-T   find file (fzf)                   Alt-C    cd into subdirectory (fzf)
 Ctrl-G   fzf-git prefix (Ctrl-G ? = list)  Ctrl-O   navi cheatsheets
-Ctrl-F   tmux sessionizer                  Tab      fzf-tab completion
+Ctrl-X Ctrl-R   resume an Atuin thread     Tab      fzf-tab completion
 ```
