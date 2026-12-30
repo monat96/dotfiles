@@ -6,3 +6,5 @@ README.md
 # Personal machine: no work git identity file.
 .gitconfig-work
 {{- end }}
+
+tests

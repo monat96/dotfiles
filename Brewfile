@@ -1,6 +1,3 @@
-tap "microsoft/inshellisense", "https://github.com/microsoft/inshellisense", trusted: true
-tap "oven-sh/bun"
-tap "sdkman/tap"
 # Password hashing library and CLI utility
 brew "argon2"
 # Code searching, linting, rewriting

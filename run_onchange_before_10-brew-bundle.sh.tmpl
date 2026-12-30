@@ -10,4 +10,4 @@ command -v brew >/dev/null || {
 }
 
 echo "Installing Homebrew packages from Brewfile..."
-brew bundle install --file="{{ .chezmoi.sourceDir }}/Brewfile"
+brew bundle install --file={{ joinPath .chezmoi.sourceDir "Brewfile" | shellQuote }}

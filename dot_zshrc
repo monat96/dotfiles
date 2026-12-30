@@ -37,8 +37,8 @@ export FZF_DEFAULT_OPTS="--height=40% --min-height=20+ --layout=reverse --border
 export FZF_DEFAULT_COMMAND="fd --hidden --follow --exclude=.git --exclude=node_modules --exclude=.turbo --exclude=.next --exclude=.idea --exclude=.vscode --type=f --type=d"
 export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
 export FZF_ALT_C_COMMAND="fd --hidden --follow --exclude=.git --exclude=node_modules --exclude=.turbo --exclude=.next --exclude=.idea --exclude=.vscode --type=d"
-export FZF_CTRL_T_OPTS="--preview='if [[ -d {} ]]; then env -u LS_COLORS eza --tree --level=2 --color=always {}; else bat --style=numbers --color=always --line-range=:500 {}; fi' --preview-window=right:50%:wrap"
-export FZF_ALT_C_OPTS="--preview='env -u LS_COLORS eza --tree --level=2 --color=always {}' --preview-window=right:50%:wrap"
+export FZF_CTRL_T_OPTS="--preview='if [[ -d {} ]]; then env -u LS_COLORS eza --tree --level=2 --color=always -- {}; else bat --style=numbers --color=always --line-range=:500 -- {}; fi' --preview-window=right:50%:wrap"
+export FZF_ALT_C_OPTS="--preview='env -u LS_COLORS eza --tree --level=2 --color=always -- {}' --preview-window=right:50%:wrap"
 
 _fzf_compgen_path() {
   fd --hidden --follow --exclude=.git . "$1"
@@ -92,16 +92,15 @@ zstyle ':fzf-tab:*' fzf-flags --height=50% --layout=reverse --border=rounded --i
 zstyle ':fzf-tab:*' switch-group '<' '>'
 zstyle ':fzf-tab:*' popup-min-size 60 12
 # Directory previews (cd / zoxide).
-zstyle ':fzf-tab:complete:cd:*' fzf-preview 'env -u LS_COLORS eza --tree --level=2 --color=always $realpath'
-zstyle ':fzf-tab:complete:__zoxide_z:*' fzf-preview 'env -u LS_COLORS eza --tree --level=2 --color=always $realpath'
+zstyle ':fzf-tab:complete:cd:*' fzf-preview 'env -u LS_COLORS eza --tree --level=2 --color=always -- "$realpath"'
+zstyle ':fzf-tab:complete:__zoxide_z:*' fzf-preview 'env -u LS_COLORS eza --tree --level=2 --color=always -- "$realpath"'
 # Generic argument previews: dir -> eza tree, file -> bat, else the raw value.
 zstyle ':fzf-tab:complete:*:*' fzf-preview \
-  '[[ -d $realpath ]] && env -u LS_COLORS eza --tree --level=2 --color=always $realpath 2>/dev/null || { [[ -f $realpath ]] && bat --style=numbers --color=always --line-range=:300 $realpath 2>/dev/null; } || echo ${(P)word} 2>/dev/null || echo $word'
+  '[[ -d $realpath ]] && env -u LS_COLORS eza --tree --level=2 --color=always -- "$realpath" 2>/dev/null || { [[ -f $realpath ]] && bat --style=numbers --color=always --line-range=:300 -- "$realpath" 2>/dev/null; } || print -r -- "$word"'
 # Process previews for kill / ps (macOS ps syntax).
-zstyle ':fzf-tab:complete:(kill|ps):argument-rest' fzf-preview 'ps -p $word -o pid=,ppid=,%cpu=,%mem=,command= 2>/dev/null'
+zstyle ':fzf-tab:complete:(kill|ps):argument-rest' fzf-preview 'ps -p $word -o pid=,ppid=,%cpu=,%mem=,comm= 2>/dev/null'
 zstyle ':fzf-tab:complete:(kill|ps):argument-rest' fzf-flags --preview-window=down:4:wrap
-# Environment variable value previews.
-zstyle ':fzf-tab:complete:(export|unset|printenv):*' fzf-preview 'echo ${(P)word}'
+zstyle ':fzf-tab:complete:(export|unset|printenv):*' fzf-preview 'print -r -- "$word"'
 
 # LS_COLORS overrides file kinds in the eza theme.
 function eza() {
@@ -111,7 +110,7 @@ function eza() {
 # Navigation, prompt, and history
 eval "$(zoxide init zsh)"
 eval "$(starship init zsh)"
-eval "$(ATUIN_BIND_AI_RESUME=false atuin init zsh --disable-ai)"
+eval "$(atuin init zsh)"
 bindkey -M emacs '^X^R' atuin-ai-resume
 bindkey -M viins '^X^R' atuin-ai-resume-viins
 bindkey -M vicmd '^X^R' atuin-ai-resume-vicmd
@@ -165,7 +164,7 @@ alias myip='curl -s https://ifconfig.me; echo'
 # fkill — pick process(es) with fzf and kill them (default SIGTERM; pass -9 etc).
 fkill() {
   local pids
-  pids=$(ps -eo pid,ppid,%cpu,%mem,comm,args | sed 1d |
+  pids=$(ps -eo pid,ppid,%cpu,%mem,comm | sed 1d |
     fzf --multi --height=60% --reverse --header='[fkill] TAB to multi-select' |
     awk '{print $1}')
   [[ -n "$pids" ]] && echo "$pids" | xargs kill "-${1:-TERM}" && echo "killed: $pids"

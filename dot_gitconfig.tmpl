@@ -1,5 +1,13 @@
+{{- if .work -}}
+{{- if not (regexMatch "^[a-z0-9-]+([.][a-z0-9-]+)+$" .workHost) -}}
+{{- fail "Use a lowercase Git hostname without a scheme or path" -}}
+{{- end -}}
+{{- if or (and (eq .workHost "github.com") (not .workOrg)) (and .workOrg (not (regexMatch "^[A-Za-z0-9-]+$" .workOrg))) -}}
+{{- fail "Set workOrg to the GitHub organization name in the local chezmoi config" -}}
+{{- end -}}
+{{- end -}}
 [credential "https://github.com"]
-	helper = 
+	helper =
 	helper = !/opt/homebrew/bin/gh auth git-credential
 [credential "https://gist.github.com"]
 	helper =
@@ -15,8 +23,8 @@
 	helper = !/opt/homebrew/bin/gh auth git-credential
 {{- end }}
 [user]
-	name = {{ .name }}
-	email = {{ .email }}
+	name = {{ .name | quote }}
+	email = {{ .email | quote }}
 [core]
 	pager = delta
 	autocrlf = input
@@ -80,6 +88,6 @@
 # a directory, so it holds no matter where the repo lives on disk.
 [includeIf "hasconfig:remote.*.url:https://{{ $scope }}/**"]
 	path = ~/.gitconfig-work
-[includeIf "hasconfig:remote.*.url:git@{{ .workHost }}:{{ with .workOrg }}{{ . }}/{{ end }}**"]
+[includeIf "hasconfig:remote.*.url:git@{{ .workHost }}:{{ with .workOrg }}{{ . }}{{ else }}*{{ end }}/**"]
 	path = ~/.gitconfig-work
 {{- end }}
