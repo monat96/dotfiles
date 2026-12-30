@@ -1,0 +1,11 @@
+#!/bin/sh
+# mise config hash: {{ include "dot_config/mise/config.toml" | sha256sum }}
+set -e
+
+command -v mise >/dev/null || {
+  echo "Install mise with Homebrew, then run 'chezmoi apply' again." >&2
+  exit 1
+}
+
+cd "$HOME"
+mise install

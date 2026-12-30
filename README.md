@@ -27,6 +27,12 @@ work git host, and work org.
 Zsh and its plugins, fetches `fzf-git.sh` and the navi cheatsheets, installs node
 (LTS) via mise, and installs SDKMAN.
 
+The scripts in `.chezmoiscripts/` run in this order.
+
+1. Before applying files, run Homebrew Bundle when the Brewfile changes.
+2. After applying files, run `mise install` when `dot_config/mise/config.toml` changes.
+3. Install SDKMAN once if it is missing.
+
 JDKs are not installed automatically — pick them per machine:
 
 ```sh
