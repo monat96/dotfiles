@@ -1,14 +1,5 @@
 # Third-party artifacts: fetched on `chezmoi apply`, never committed to this repo.
 
-# Oh My Zsh itself. .zshrc sources $ZSH/oh-my-zsh.sh, and a plain clone of the
-# repo is all that needs — chezmoi already owns .zshrc, so the upstream
-# install script (which only clones and writes a .zshrc) has nothing left to do.
-[".oh-my-zsh"]
-    type = "git-repo"
-    url = "https://github.com/ohmyzsh/ohmyzsh.git"
-    refreshPeriod = "168h"
-    clone.args = ["--depth=1"]
-
 # Oh My Zsh custom plugins referenced by .zshrc's plugins=(...) list.
 [".oh-my-zsh/custom/plugins/fzf-tab"]
     type = "git-repo"
