@@ -11,7 +11,9 @@ Install [Homebrew](https://brew.sh) first, then:
 
 ```sh
 brew install chezmoi
-chezmoi init --apply monat96
+chezmoi init monat96
+chezmoi diff
+chezmoi apply
 ```
 
 This repo is public, so the clone needs no authentication at all — which is what
@@ -21,9 +23,15 @@ makes it work on a locked-down work machine (see below).
 machine. Answer yes on a work machine and it also asks for the work name, work email,
 work git host, and work org.
 
-`chezmoi apply` then does the rest: installs everything in `Brewfile`, clones Oh My
+`chezmoi apply` then does the rest: installs everything in `Brewfile`, installs Oh My
 Zsh and its plugins, fetches `fzf-git.sh` and the navi cheatsheets, installs node
 (LTS) via mise, and installs SDKMAN.
+
+The scripts in `.chezmoiscripts/` run in this order.
+
+1. Before applying files, run Homebrew Bundle when the Brewfile changes.
+2. After applying files, run `mise install` when `dot_config/mise/config.toml` changes.
+3. Install SDKMAN once if it is missing.
 
 JDKs are not installed automatically — pick them per machine:
 
@@ -56,9 +64,11 @@ remote URL:
 `~/.gitconfig` carries the **personal** identity. On a work machine it also gains an
 `includeIf` that pulls in `~/.gitconfig-work` for any repo whose remote matches the
 company — `https://github.com/acme-corp/**` for EMU-on-github.com, or the whole host
-on a dedicated one. Company repos therefore commit with the work address and
-everything else stays personal, wherever the repo lives on disk. Nothing to remember,
-and no way to leak the wrong address into a company commit.
+on a dedicated one. An SSH alias or another URL format may bypass these patterns.
+Check `git var GIT_AUTHOR_IDENT` in each repository before your first commit.
+For a shared host, set `workOrg` in the local chezmoi config before applying.
+
+Run `sh tests/git-identity.sh` to check Git identity selection in a temporary home.
 
 ### Pushing changes from a work machine
 
@@ -80,6 +90,28 @@ chezmoi cd
 git remote set-url origin git@github.com-personal:monat96/dotfiles.git
 ```
 
+## Use an existing checkout
+
+Check the active repository with `chezmoi source-path`. Save any local edits there
+before switching. To use a workspace checkout, set `sourceDir` at the top of
+`~/.config/chezmoi/chezmoi.toml`, before `[data]`. Use the absolute path printed
+by `pwd -P` in the checkout. Confirm the path with `chezmoi source-path` and
+review `chezmoi diff` before you apply changes.
+
+## Update shell dependencies
+
+Chezmoi verifies the pinned archives for Oh My Zsh, its plugins and navi
+cheatsheets. It also checks the fzf-git script. To upgrade, review the upstream
+changes, update the commit URL in `.chezmoiexternal.toml.tmpl` and replace
+`checksum.sha256` with the result of `shasum -a 256` on that download.
+Review `chezmoi diff` before applying. Existing Git checkouts stay under
+their own update mechanisms and skip archive verification.
+
+Homebrew and the SDKMAN installer fetch current releases. Review the Brewfile
+and scripts before you apply. To skip all setup scripts, run
+`chezmoi apply --exclude=scripts`. Atuin starts its daemon automatically.
+The work profile disables thread capture. The personal profile keeps it enabled.
+
 ## Day-to-day
 
 ```sh
@@ -94,11 +126,10 @@ To start managing a new file: `chezmoi add ~/.config/foo/bar`.
 
 ## Colour scheme
 
-Every tool follows the terminal's 16-colour ANSI palette, so **the Ghostty theme is
-the single source of truth** — change `theme` in the Ghostty config and bat, fzf,
-delta and git diff all follow. The one exception is `LS_COLORS` (file-type colours),
-which uses vivid's full-truecolor `catppuccin-mocha`; keep its flavour in sync with
-Ghostty's theme if you ever switch.
+Ghostty uses Catppuccin Mocha. The fzf picker uses the terminal palette.
+Bat selects Catppuccin Mocha in `~/.config/bat/config`. Zsh uses vivid for
+completion colours and clears `LS_COLORS` when it runs eza so that eza reads
+`~/.config/eza/theme.yml`.
 
 ## Keymap
 
@@ -106,5 +137,5 @@ Ghostty's theme if you ever switch.
 Ctrl-R   atuin history search (global)     Up       atuin history (this session)
 Ctrl-T   find file (fzf)                   Alt-C    cd into subdirectory (fzf)
 Ctrl-G   fzf-git prefix (Ctrl-G ? = list)  Ctrl-O   navi cheatsheets
-Ctrl-F   tmux sessionizer                  Tab      fzf-tab completion
+Ctrl-X Ctrl-R   resume an Atuin thread     Tab      fzf-tab completion
 ```

@@ -1,0 +1,44 @@
+{{ if not (stat (joinPath .chezmoi.homeDir ".oh-my-zsh/.git")) }}
+[".oh-my-zsh"]
+    type = "archive"
+    url = "https://codeload.github.com/ohmyzsh/ohmyzsh/tar.gz/fb8eb6ccb610ea99351a3c8bb76d147f2571fd02"
+    checksum.sha256 = "fff1796bac9b0705a68206469704e9af32053dd18b765c300f2c00749d51354f"
+    stripComponents = 1
+{{ end }}
+
+{{ if not (stat (joinPath .chezmoi.homeDir ".oh-my-zsh/custom/plugins/fzf-tab/.git")) }}
+[".oh-my-zsh/custom/plugins/fzf-tab"]
+    type = "archive"
+    url = "https://codeload.github.com/Aloxaf/fzf-tab/tar.gz/24105b15714bfec37989ed5c5b6e60f572253019"
+    checksum.sha256 = "67ee2bb60be09b6054b6b149549bb5e341be7d0ecf374f327f2d43e2349b31b1"
+    stripComponents = 1
+{{ end }}
+
+{{ if not (stat (joinPath .chezmoi.homeDir ".oh-my-zsh/custom/plugins/alias-tips/.git")) }}
+[".oh-my-zsh/custom/plugins/alias-tips"]
+    type = "archive"
+    url = "https://codeload.github.com/djui/alias-tips/tar.gz/41cb143ccc3b8cc444bf20257276cb43275f65c4"
+    checksum.sha256 = "f6b88965526f3d32dd697414d395455a60a1dc3e0f9f9284f7bff5e63ddb91ab"
+    stripComponents = 1
+{{ end }}
+
+{{ if not (stat (joinPath .chezmoi.homeDir ".local/share/navi/cheats/denisidoro__cheats/.git")) }}
+[".local/share/navi/cheats/denisidoro__cheats"]
+    type = "archive"
+    url = "https://codeload.github.com/denisidoro/cheats/tar.gz/1339965e9615ce00174cc308a41279d9c59aa75f"
+    checksum.sha256 = "55fe91628ab1397c74a9cae3574969ab7b21ba1319f824e2d6f3a3e48623fb77"
+    stripComponents = 1
+{{ end }}
+
+{{ if not (stat (joinPath .chezmoi.homeDir ".local/share/navi/cheats/denisidoro__navi-tldr-pages/.git")) }}
+[".local/share/navi/cheats/denisidoro__navi-tldr-pages"]
+    type = "archive"
+    url = "https://codeload.github.com/denisidoro/navi-tldr-pages/tar.gz/636c02e165683986f5e15bb14b66b8bc0df478a1"
+    checksum.sha256 = "1d951870809d39bef6dfd7a87539b43dfe7f9eb42f3dfbe013c84369f2d69be8"
+    stripComponents = 1
+{{ end }}
+
+[".config/fzf-git.sh"]
+    type = "file"
+    url = "https://raw.githubusercontent.com/junegunn/fzf-git.sh/fdf632c53262dfcc44fc09d591e462e9f8fcae83/fzf-git.sh"
+    checksum.sha256 = "4335b2601bce8ffee581b4fbadd770c725f876e3a09ab87c9f03b7ed0ced5eaf"

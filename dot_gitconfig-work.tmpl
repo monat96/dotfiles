@@ -3,5 +3,5 @@
 # Note: git forbids remote URLs inside a hasconfig-included file, so keep this to
 # identity settings only.
 [user]
-	name = {{ .workName }}
-	email = {{ .workEmail }}
+	name = {{ .workName | quote }}
+	email = {{ .workEmail | quote }}

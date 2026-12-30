@@ -1,6 +1,7 @@
 # Font
-font-family = "JetBrainsMono Nerd Font"
-font-family = "D2CodingLigature Nerd Font"
+font-family = "Hack Nerd Font"
+font-family = "Pretendard"
+font-family = "Codicon"
 font-size = "14"
 
 font-feature = "-calt"
@@ -17,8 +18,6 @@ macos-option-as-alt = true
 
 # Visuals
 theme = "Catppuccin Mocha"
-background-opacity = 0.9
-background-blur-radius = 20
 selection-invert-fg-bg = true
 bold-is-bright = true
 
@@ -28,5 +27,6 @@ cursor-style-blink = true
 cursor-invert-fg-bg = true
 cursor-opacity = .8
 shell-integration-features = no-cursor
+
 keybind = shift+enter=text:\n
-keybind = global:cmd+grave_accent=toggle_quick_terminal
+keybind = ctrl+key_b=text:\x02

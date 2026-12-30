@@ -1,5 +1,6 @@
 # Local-first history search. Enable auto_sync after `atuin login` if desired.
 auto_sync = false
+bind_ai_resume = false
 update_check = false
 
 search_mode = "fuzzy"
@@ -22,3 +23,10 @@ keymap_mode = "auto"
 
 [search]
 filters = ["global", "workspace", "directory", "session", "host"]
+
+[threads]
+enabled = {{ not .work }}
+
+[daemon]
+enabled = true
+autostart = true

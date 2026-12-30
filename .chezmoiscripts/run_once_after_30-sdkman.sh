@@ -5,7 +5,7 @@
 # (in the Brewfile) provides it, so run the installer with that one explicitly.
 set -e
 
-[ -d "$HOME/.sdkman" ] && exit 0
+[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ] && exit 0
 
 BASH_BIN="$(brew --prefix)/bin/bash"
 if [ ! -x "$BASH_BIN" ]; then
@@ -14,7 +14,12 @@ if [ ! -x "$BASH_BIN" ]; then
 fi
 
 echo "Installing SDKMAN..."
-curl -s "https://get.sdkman.io?rcupdate=false" | SDKMAN_DIR="$HOME/.sdkman" "$BASH_BIN"
+installer=$(mktemp)
+trap 'rm -f "$installer"' EXIT
+curl -q --fail --silent --show-error --location --proto '=https' \
+  --output "$installer" 'https://get.sdkman.io?rcupdate=false'
+SDKMAN_DIR="$HOME/.sdkman" "$BASH_BIN" "$installer"
+test -s "$HOME/.sdkman/bin/sdkman-init.sh"
 
 echo "SDKMAN installed. Install your JDKs with, e.g.:"
 echo "    sdk install java 21.0.9-librca"
